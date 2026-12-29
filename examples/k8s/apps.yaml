@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  template:
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: api
+          image: ghcr.io/acme/api:1.4.2
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SHUTDOWN_TIMEOUT
+              value: "30s"
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "10"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+spec:
+  template:
+    spec:
+      containers:
+        - name: gateway
+          image: ghcr.io/acme/gateway:2.0.0
+          ports:
+            - containerPort: 443
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 15"]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: ledger
+spec:
+  template:
+    spec:
+      terminationGracePeriodSeconds: 20
+      containers:
+        - name: ledger
+          image: ghcr.io/acme/ledger:0.9
+          command: ["sh", "-c", "./migrate && ./ledger --shutdown-timeout=15s"]
+          ports:
+            - containerPort: 7000
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 25
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  template:
+    spec:
+      terminationGracePeriodSeconds: 45
+      containers:
+        - name: web
+          image: ghcr.io/acme/web:3.1
+          command: ["sh", "-c", "./render-config && exec ./web"]
+          ports:
+            - containerPort: 80
+          env:
+            - name: GRACEFUL_TIMEOUT
+              value: "25"
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 10

@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gracecut"
+version = "0.1.0"
+description = "Find container shutdown budgets that cannot add up: grace period, preStop delay, app drain timeout, and PID 1 signal forwarding"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Rashed Hasan" }]
+
+[project.scripts]
+gracecut = "gracecut.cli:main"
+
+[tool.setuptools]
+packages = ["gracecut"]

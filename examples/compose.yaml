@@ -1,0 +1,10 @@
+services:
+  worker:
+    image: acme/worker:1.0
+    environment:
+      DRAIN_TIMEOUT_SECONDS: "45"
+    command: python -m worker
+  queue:
+    image: acme/queue:1.0
+    stop_grace_period: 1m
+    stop_signal: SIGKILL
